@@ -1,0 +1,73 @@
+import type { Env } from "../env.js";
+
+export class CrawlerHttpError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+    readonly body: string,
+  ) {
+    super(message);
+    this.name = "CrawlerHttpError";
+  }
+}
+
+type RequestOptions = {
+  method?: "GET" | "POST" | "DELETE";
+  query?: Record<string, string | number | undefined>;
+  body?: unknown;
+};
+
+export function createHttpClient(env: Env) {
+  async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+    const url = new URL(path, env.crawlerApiUrl);
+    if (options.query) {
+      for (const [key, value] of Object.entries(options.query)) {
+        if (value !== undefined) {
+          url.searchParams.set(key, String(value));
+        }
+      }
+    }
+
+    const response = await fetch(url, {
+      method: options.method ?? "GET",
+      headers: {
+        Authorization: `Bearer ${env.accessToken}`,
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
+    });
+
+    const text = await response.text();
+    if (!response.ok) {
+      throw new CrawlerHttpError(
+        `Crawler ${options.method ?? "GET"} ${url.pathname} failed (${response.status})`,
+        response.status,
+        text,
+      );
+    }
+
+    if (!text) {
+      return undefined as T;
+    }
+
+    try {
+      return JSON.parse(text) as T;
+    } catch {
+      throw new CrawlerHttpError(
+        `Crawler returned non-JSON for ${url.pathname}`,
+        response.status,
+        text,
+      );
+    }
+  }
+
+  return {
+    get: <T>(path: string, query?: RequestOptions["query"]) =>
+      request<T>(path, { method: "GET", query }),
+    post: <T>(path: string, body: unknown, query?: RequestOptions["query"]) =>
+      request<T>(path, { method: "POST", body, query }),
+  };
+}
+
+export type HttpClient = ReturnType<typeof createHttpClient>;
