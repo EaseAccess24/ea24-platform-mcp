@@ -1,4 +1,4 @@
-import { CrawlerHttpError } from "../client/http.js";
+import { PlatformHttpError } from "../client/http.js";
 
 export function jsonResult(data: unknown) {
   return {
@@ -12,7 +12,7 @@ export function jsonResult(data: unknown) {
 }
 
 export function errorResult(error: unknown) {
-  if (error instanceof CrawlerHttpError) {
+  if (error instanceof PlatformHttpError) {
     return {
       isError: true as const,
       content: [

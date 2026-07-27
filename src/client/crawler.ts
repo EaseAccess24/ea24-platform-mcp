@@ -23,7 +23,7 @@ export type ListWebsitesResponse = {
     total: number;
     pages: number;
   };
-  source: string;
+  source?: string;
 };
 
 export type TriggerCrawlResponse = {
@@ -33,7 +33,7 @@ export type TriggerCrawlResponse = {
   rootUrl: string;
   depthLimit: number;
   initialUrls: string[];
-  saveOption: string;
+  saveOption?: string;
 };
 
 export type WebsiteStatus = {
@@ -53,37 +53,33 @@ export type WebsiteStatus = {
 export type TriggerCrawlInput = {
   rootUrl: string;
   depthLimit?: number;
-  organisationId?: string;
   saveOption?: SaveOption;
-  initialUrls?: string[];
 };
 
-export function createCrawlerClient(http: HttpClient) {
+export function createPlatformClient(http: HttpClient) {
   return {
     listWebsites(page = 1, limit = 10) {
-      return http.get<ListWebsitesResponse>("/api/crawls", { page, limit });
+      return http.get<ListWebsitesResponse>("/api/v1/websites", { page, limit });
     },
 
     startCrawl(input: TriggerCrawlInput) {
-      const saveOption = input.saveOption ?? "save";
-      return http.post<TriggerCrawlResponse>(
-        "/api/crawls/trigger",
-        {
-          rootUrl: input.rootUrl,
-          depthLimit: input.depthLimit ?? 5,
-          organisationId: input.organisationId ?? "",
-          ...(input.initialUrls ? { initialUrls: input.initialUrls } : {}),
-        },
-        { saveOption },
-      );
+      return http.post<TriggerCrawlResponse>("/api/v1/crawls", {
+        rootUrl: input.rootUrl,
+        depthLimit: input.depthLimit ?? 5,
+        saveOption: input.saveOption ?? "save",
+      });
     },
 
     getWebsiteStatus(websiteId: string) {
       return http.get<WebsiteStatus>(
-        `/api/crawls/${encodeURIComponent(websiteId)}`,
+        `/api/v1/websites/${encodeURIComponent(websiteId)}`,
       );
     },
   };
 }
 
-export type CrawlerClient = ReturnType<typeof createCrawlerClient>;
+/** @deprecated Use createPlatformClient */
+export const createCrawlerClient = createPlatformClient;
+
+export type PlatformClient = ReturnType<typeof createPlatformClient>;
+export type CrawlerClient = PlatformClient;

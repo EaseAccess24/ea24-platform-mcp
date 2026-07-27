@@ -9,7 +9,7 @@ async function main() {
   const transport = new StdioServerTransport();
   await server.connect(transport);
   console.error(
-    `ea24-platform-mcp connected (crawler: ${env.crawlerApiUrl})`,
+    `ea24-platform-mcp connected (platform: ${env.platformApiUrl})`,
   );
 }
 

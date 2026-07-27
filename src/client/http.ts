@@ -1,15 +1,18 @@
 import type { Env } from "../env.js";
 
-export class CrawlerHttpError extends Error {
+export class PlatformHttpError extends Error {
   constructor(
     message: string,
     readonly status: number,
     readonly body: string,
   ) {
     super(message);
-    this.name = "CrawlerHttpError";
+    this.name = "PlatformHttpError";
   }
 }
+
+/** @deprecated Use PlatformHttpError */
+export const CrawlerHttpError = PlatformHttpError;
 
 type RequestOptions = {
   method?: "GET" | "POST" | "DELETE";
@@ -19,7 +22,7 @@ type RequestOptions = {
 
 export function createHttpClient(env: Env) {
   async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
-    const url = new URL(path, env.crawlerApiUrl);
+    const url = new URL(path, env.platformApiUrl);
     if (options.query) {
       for (const [key, value] of Object.entries(options.query)) {
         if (value !== undefined) {
@@ -31,7 +34,7 @@ export function createHttpClient(env: Env) {
     const response = await fetch(url, {
       method: options.method ?? "GET",
       headers: {
-        Authorization: `Bearer ${env.accessToken}`,
+        Authorization: `Bearer ${env.apiKey}`,
         "Content-Type": "application/json",
         Accept: "application/json",
       },
@@ -40,8 +43,8 @@ export function createHttpClient(env: Env) {
 
     const text = await response.text();
     if (!response.ok) {
-      throw new CrawlerHttpError(
-        `Crawler ${options.method ?? "GET"} ${url.pathname} failed (${response.status})`,
+      throw new PlatformHttpError(
+        `Platform ${options.method ?? "GET"} ${url.pathname} failed (${response.status})`,
         response.status,
         text,
       );
@@ -54,8 +57,8 @@ export function createHttpClient(env: Env) {
     try {
       return JSON.parse(text) as T;
     } catch {
-      throw new CrawlerHttpError(
-        `Crawler returned non-JSON for ${url.pathname}`,
+      throw new PlatformHttpError(
+        `Platform returned non-JSON for ${url.pathname}`,
         response.status,
         text,
       );

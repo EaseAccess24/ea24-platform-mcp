@@ -1,14 +1,14 @@
 # ea24-platform-mcp
 
-MCP server that exposes EaseAccess24 crawler tools to Claude Desktop, Claude Code, or Cursor.
+MCP server that exposes EaseAccess24 tools to Claude Desktop, Claude Code, or Cursor.
 
-Talks directly to the local crawler HTTP API with a Clerk Bearer token (same auth pattern as the platform).
+Calls the **platform** `/api/v1` API with a long-lived org API key (`ea24_sk_…`). The platform proxies to the crawler.
 
 ## Tools
 
 | Tool | Description |
 |---|---|
-| `list_websites` | Paginated list of crawled websites (status, scores, issue counts) |
+| `list_websites` | Paginated list of crawled websites for the API key’s org |
 | `start_crawl` | Trigger a new accessibility crawl |
 | `get_website_status` | Status, scores, and totals for a website by UUID |
 
@@ -16,60 +16,45 @@ Talks directly to the local crawler HTTP API with a Clerk Bearer token (same aut
 
 - Node.js 20+
 - pnpm
-- Local crawler running (typically `http://localhost:5001`)
-- A Clerk JWT that the crawler accepts (`Authorization: Bearer …`)
+- Platform running (typically `http://localhost:3000`) with org API keys enabled
+- Crawler reachable from the platform
+- An org API key from **Organisation → API keys** in the dashboard
 
 ## Setup
 
 ```bash
 pnpm install
 cp .env.example .env
-# Edit .env — set EA24_ACCESS_TOKEN
+# Set EA24_API_KEY=ea24_sk_…
 pnpm build
 ```
 
-### Getting a Clerk token (local spike)
+### Creating an API key
 
-1. Sign in to the platform dashboard in the browser.
-2. Open DevTools → Network, find an authenticated API call.
-3. Copy the `Authorization: Bearer <token>` value into `EA24_ACCESS_TOKEN`.
-
-Tokens expire; refresh when calls return 401.
+1. Sign in to the platform dashboard.
+2. Open **Organisation** settings.
+3. Under **API keys**, create a key and copy the secret once.
+4. Paste into `.env` as `EA24_API_KEY`.
 
 ## Run
 
 ```bash
-# Production-style (built)
-pnpm start
-
-# Dev (tsx, no build)
-pnpm dev
+pnpm start   # node dist/index.js
+pnpm dev     # tsx src/index.ts
 ```
 
-stdout is reserved for MCP JSON-RPC — do not `console.log`. Logs go to stderr.
+stdout is reserved for MCP JSON-RPC — log with `console.error` only.
 
-## MCP Inspector (smoke test)
-
-With crawler up and `.env` loaded:
+## MCP Inspector
 
 ```bash
 pnpm build
+export EA24_PLATFORM_API_URL=http://localhost:3000
+export EA24_API_KEY=ea24_sk_…
 npx @modelcontextprotocol/inspector node dist/index.js
 ```
 
-Set env in the Inspector UI or export vars before launching:
-
-```bash
-export EA24_CRAWLER_API_URL=http://localhost:5001
-export EA24_ACCESS_TOKEN=eyJ...
-npx @modelcontextprotocol/inspector node dist/index.js
-```
-
-Call `list_websites` first, then `start_crawl` / `get_website_status`.
-
-## Claude Desktop / Cursor config
-
-Point at the built entry and pass env:
+## Claude Desktop / Cursor
 
 ```json
 {
@@ -80,19 +65,26 @@ Point at the built entry and pass env:
         "/absolute/path/to/ea24-platform-mcp/dist/index.js"
       ],
       "env": {
-        "EA24_CRAWLER_API_URL": "http://localhost:5001",
-        "EA24_ACCESS_TOKEN": "your-clerk-jwt"
+        "EA24_PLATFORM_API_URL": "http://localhost:3000",
+        "EA24_API_KEY": "ea24_sk_…"
       }
     }
   }
 }
 ```
 
-Replace the path with your machine’s absolute path to this repo’s `dist/index.js`.
+## Claude Code (CLI)
+
+```bash
+claude mcp add ea24 --scope user \
+  -e EA24_PLATFORM_API_URL=http://localhost:3000 \
+  -e EA24_API_KEY='ea24_sk_…' \
+  -- node /absolute/path/to/ea24-platform-mcp/dist/index.js
+```
 
 ## Env
 
 | Variable | Required | Default | Description |
 |---|---|---|---|
-| `EA24_CRAWLER_API_URL` | No | `http://localhost:5001` | Crawler base URL |
-| `EA24_ACCESS_TOKEN` | Yes | — | Clerk JWT for crawler APIs |
+| `EA24_PLATFORM_API_URL` | No | `http://localhost:3000` | Platform base URL |
+| `EA24_API_KEY` | Yes | — | Org API key (`ea24_sk_…`) |

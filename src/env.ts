@@ -1,21 +1,21 @@
 import "dotenv/config";
 
 export type Env = {
-  crawlerApiUrl: string;
-  accessToken: string;
+  platformApiUrl: string;
+  apiKey: string;
 };
 
 export function loadEnv(): Env {
-  const crawlerApiUrl = (
-    process.env.EA24_CRAWLER_API_URL ?? "http://localhost:5001"
+  const platformApiUrl = (
+    process.env.EA24_PLATFORM_API_URL ?? "http://localhost:3000"
   ).replace(/\/$/, "");
 
-  const accessToken = process.env.EA24_ACCESS_TOKEN?.trim();
-  if (!accessToken) {
+  const apiKey = process.env.EA24_API_KEY?.trim();
+  if (!apiKey) {
     throw new Error(
-      "EA24_ACCESS_TOKEN is required. Copy a Clerk Bearer JWT into .env (see .env.example).",
+      "EA24_API_KEY is required. Create an org API key in the platform dashboard (Organisation → API keys) and paste ea24_sk_… here.",
     );
   }
 
-  return { crawlerApiUrl, accessToken };
+  return { platformApiUrl, apiKey };
 }
