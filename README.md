@@ -1,8 +1,52 @@
 # ea24-platform-mcp
 
-MCP server that exposes EaseAccess24 tools to Claude Desktop, Claude Code, or Cursor.
+MCP server for EaseAccess24. Exposes crawl, pages, issues, alt-text, schedules, and credits to Claude Desktop, Claude Code, or Cursor.
 
-Calls the **platform** `/api/v1` API with a long-lived org API key (`ea24_sk_…`). The platform proxies to the crawler.
+Uses a long-lived org API key (`ea24_sk_…`) against the platform `/api/v1` API. No Clerk JWT required.
+
+## Quick start (no clone)
+
+1. In the EaseAccess24 dashboard: **Organisation → API keys → Create key**. Copy the secret once.
+2. Point Claude at the MCP via `npx` (Node.js 20+):
+
+**Claude Desktop / Cursor** — add to MCP config:
+
+```json
+{
+  "mcpServers": {
+    "ea24": {
+      "command": "npx",
+      "args": ["-y", "github:EaseAccess24/ea24-platform-mcp"],
+      "env": {
+        "EA24_PLATFORM_API_URL": "https://app.easeaccess24.com",
+        "EA24_API_KEY": "ea24_sk_…"
+      }
+    }
+  }
+}
+```
+
+Replace `EA24_PLATFORM_API_URL` with your platform origin (same host as the dashboard / `NEXT_PUBLIC_APP_URL`). Use `http://localhost:3000` when developing against a local platform.
+
+**Claude Code (CLI):**
+
+```bash
+claude mcp add ea24 --scope user \
+  -e EA24_PLATFORM_API_URL=https://app.easeaccess24.com \
+  -e EA24_API_KEY='ea24_sk_…' \
+  -- npx -y github:EaseAccess24/ea24-platform-mcp
+```
+
+Rotate a compromised key in the dashboard with **Rotate** (old secret stops working; copy the new secret once).
+
+## Platform URL
+
+| Environment | `EA24_PLATFORM_API_URL` |
+|---|---|
+| Local platform | `http://localhost:3000` |
+| Production / staging | Your SaaS app origin (e.g. `https://app.easeaccess24.com`) |
+
+The crawler is reached by the platform; MCP never talks to the crawler directly.
 
 ## Tools
 
@@ -26,75 +70,31 @@ Calls the **platform** `/api/v1` API with a long-lived org API key (`ea24_sk_…
 | `create_schedule` | Create/update a daily crawl schedule |
 | `delete_schedule` | Delete a crawl schedule by id |
 
-## Prerequisites
-
-- Node.js 20+
-- pnpm
-- Platform running (typically `http://localhost:3000`) with org API keys enabled
-- Crawler reachable from the platform
-- An org API key from **Organisation → API keys** in the dashboard
-
-## Setup
+## Develop from a clone
 
 ```bash
 pnpm install
 cp .env.example .env
 # Set EA24_API_KEY=ea24_sk_…
-pnpm build
-```
-
-### Creating an API key
-
-1. Sign in to the platform dashboard.
-2. Open **Organisation** settings.
-3. Under **API keys**, create a key and copy the secret once.
-4. Paste into `.env` as `EA24_API_KEY`.
-
-## Run
-
-```bash
+pnpm build   # required after tool changes — Inspector runs dist/
 pnpm start   # node dist/index.js
-pnpm dev     # tsx src/index.ts
+pnpm dev     # tsx src/index.ts (no dist needed)
 ```
 
 stdout is reserved for MCP JSON-RPC — log with `console.error` only.
 
-## MCP Inspector
+### MCP Inspector
+
+Always rebuild before pointing Inspector at `dist`:
 
 ```bash
 pnpm build
 export EA24_PLATFORM_API_URL=http://localhost:3000
 export EA24_API_KEY=ea24_sk_…
-npx @modelcontextprotocol/inspector node dist/index.js
+npx @modelcontextprotocol/inspector@latest node dist/index.js
 ```
 
-## Claude Desktop / Cursor
-
-```json
-{
-  "mcpServers": {
-    "ea24": {
-      "command": "node",
-      "args": [
-        "/absolute/path/to/ea24-platform-mcp/dist/index.js"
-      ],
-      "env": {
-        "EA24_PLATFORM_API_URL": "http://localhost:3000",
-        "EA24_API_KEY": "ea24_sk_…"
-      }
-    }
-  }
-}
-```
-
-## Claude Code (CLI)
-
-```bash
-claude mcp add ea24 --scope user \
-  -e EA24_PLATFORM_API_URL=http://localhost:3000 \
-  -e EA24_API_KEY='ea24_sk_…' \
-  -- node /absolute/path/to/ea24-platform-mcp/dist/index.js
-```
+Pin `@1.0.1` instead of `@latest` if you prefer the older Inspector UI.
 
 ## Env
 
@@ -102,3 +102,17 @@ claude mcp add ea24 --scope user \
 |---|---|---|---|
 | `EA24_PLATFORM_API_URL` | No | `http://localhost:3000` | Platform base URL |
 | `EA24_API_KEY` | Yes | — | Org API key (`ea24_sk_…`) |
+
+## Troubleshooting
+
+| Symptom | Likely cause |
+|---|---|
+| Only 3 tools in Inspector | Stale `dist/` — run `pnpm build` then restart |
+| `401` | Bad/revoked key, or wrong `EA24_API_KEY` |
+| `403` | Key missing required scope (defaults include all scopes) |
+| `429` | Rate limit: 120 requests per API key per 60 seconds |
+| `npx` fails to start | Need Node 20+; private GitHub may need auth for the repo |
+
+## Rate limits
+
+Platform `/api/v1` enforces **120 requests / 60 seconds** per API key. Exceeding returns HTTP 429.

@@ -1,28 +1,37 @@
 {
   "name": "ea24-platform-mcp",
-  "version": "0.1.0",
-  "description": "MCP server for EaseAccess24 crawler — list websites, start crawls, get status",
+  "version": "0.4.0",
+  "description": "EaseAccess24 MCP server — crawl, pages, issues, alt-text, schedules, and credits via org API keys",
   "type": "module",
   "bin": {
     "ea24-mcp": "./dist/index.js"
   },
+  "files": [
+    "dist",
+    "README.md"
+  ],
   "scripts": {
     "build": "tsc",
+    "prepare": "pnpm run build",
     "start": "node dist/index.js",
     "dev": "tsx src/index.ts"
   },
   "engines": {
     "node": ">=20"
   },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/EaseAccess24/ea24-platform-mcp.git"
+  },
   "license": "UNLICENSED",
   "dependencies": {
     "@modelcontextprotocol/server": "2.0.0-beta.4",
+    "@types/node": "^24.5.2",
     "dotenv": "^17.2.2",
+    "typescript": "^5.9.2",
     "zod": "^4.1.9"
   },
   "devDependencies": {
-    "@types/node": "^24.5.2",
-    "tsx": "^4.20.5",
-    "typescript": "^5.9.2"
+    "tsx": "^4.20.5"
   }
 }
