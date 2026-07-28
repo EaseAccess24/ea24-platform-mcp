@@ -15,7 +15,7 @@ export class PlatformHttpError extends Error {
 export const CrawlerHttpError = PlatformHttpError;
 
 type RequestOptions = {
-  method?: "GET" | "POST" | "DELETE";
+  method?: "GET" | "POST" | "PATCH" | "DELETE";
   query?: Record<string, string | number | undefined>;
   body?: unknown;
 };
@@ -70,6 +70,10 @@ export function createHttpClient(env: Env) {
       request<T>(path, { method: "GET", query }),
     post: <T>(path: string, body: unknown, query?: RequestOptions["query"]) =>
       request<T>(path, { method: "POST", body, query }),
+    patch: <T>(path: string, body: unknown, query?: RequestOptions["query"]) =>
+      request<T>(path, { method: "PATCH", body, query }),
+    delete: <T>(path: string, query?: RequestOptions["query"]) =>
+      request<T>(path, { method: "DELETE", query }),
   };
 }
 

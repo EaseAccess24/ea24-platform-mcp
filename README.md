@@ -11,6 +11,20 @@ Calls the **platform** `/api/v1` API with a long-lived org API key (`ea24_sk_…
 | `list_websites` | Paginated list of crawled websites for the API key’s org |
 | `start_crawl` | Trigger a new accessibility crawl |
 | `get_website_status` | Status, scores, and totals for a website by UUID |
+| `list_pages` | Paginated pages for a website (IDs for issues/report) |
+| `get_page_issues` | Accessibility issues / fix payloads for a page |
+| `get_page_report` | Detail axe report for a page |
+| `scan_single_page` | One-off scan of a single URL |
+| `get_credits` | Credit balance for the API key’s organisation |
+| `update_page_issue` | Create/update a remediation fix for a page issue |
+| `bulk_update_issues` | Bulk create/update page issue fixes |
+| `list_alt_texts` | List images / alt-text rows for a domain |
+| `generate_alt_text` | Start AI alt-text generation (returns runId) |
+| `get_alt_text_status` | Poll alt-text generation job status |
+| `update_alt_text` | Apply or clear alt text for an image |
+| `list_schedules` | List recurring crawl schedules |
+| `create_schedule` | Create/update a daily crawl schedule |
+| `delete_schedule` | Delete a crawl schedule by id |
 
 ## Prerequisites
 
