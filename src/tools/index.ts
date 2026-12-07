@@ -1,5 +1,6 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import type { CrawlerClient } from "../client/crawler.js";
+import { registerAddWebsite } from "./add-website.js";
 import { registerBulkUpdateIssues } from "./bulk-update-issues.js";
 import { registerCreateSchedule } from "./create-schedule.js";
 import { registerDeleteSchedule } from "./delete-schedule.js";
@@ -20,6 +21,7 @@ import { registerUpdatePageIssue } from "./update-page-issue.js";
 
 export function registerAllTools(server: McpServer, crawler: CrawlerClient) {
   registerListWebsites(server, crawler);
+  registerAddWebsite(server, crawler);
   registerStartCrawl(server, crawler);
   registerGetWebsiteStatus(server, crawler);
   registerListPages(server, crawler);
