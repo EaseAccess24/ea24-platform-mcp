@@ -58,6 +58,7 @@ The crawler is reached by the platform; MCP never talks to the crawler directly.
 | Tool                  | Description                                              |
 | --------------------- | -------------------------------------------------------- |
 | `list_websites`       | Paginated list of crawled websites for the API key’s org |
+| `add_website`         | Add a domain; `environment: "sandbox"` for dev, staging or local sites, including localhost, 127.0.0.1 and .local, .localhost or .test hosts (free, never scanned, returns the sandbox key). Every call the API key is allowed to make is recorded in the MCP activity log (`GET /api/v1/activity`), including ones refused for the domain, with the error they got |
 | `start_crawl`         | Trigger a new accessibility crawl                        |
 | `get_website_status`  | Status, scores, and totals for a website by UUID         |
 | `list_pages`          | Paginated pages for a website (IDs for issues/report)    |

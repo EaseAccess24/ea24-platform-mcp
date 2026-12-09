@@ -131,10 +131,33 @@ export type CreateScheduleInput = {
   scheduleMinute?: number;
 };
 
+export type WebsiteEnvironment = "production" | "sandbox";
+
+export type AddWebsiteInput = {
+  domain: string;
+  environment?: WebsiteEnvironment;
+};
+
+export type AddWebsiteResponse = {
+  id: string;
+  domain: string;
+  environment: WebsiteEnvironment;
+  /** The key to install the widget with: the embed key (production) or the sandbox key (sandbox). */
+  key: string | null;
+  note?: string;
+};
+
 export function createPlatformClient(http: HttpClient) {
   return {
     listWebsites(page = 1, limit = 10) {
       return http.get<ListWebsitesResponse>("/api/v1/websites", { page, limit });
+    },
+
+    addWebsite(input: AddWebsiteInput) {
+      return http.post<AddWebsiteResponse>("/api/v1/websites", {
+        domain: input.domain,
+        environment: input.environment ?? "production",
+      });
     },
 
     startCrawl(input: TriggerCrawlInput) {
