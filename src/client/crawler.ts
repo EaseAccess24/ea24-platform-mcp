@@ -54,6 +54,7 @@ export type TriggerCrawlInput = {
   rootUrl: string;
   depthLimit?: number;
   saveOption?: SaveOption;
+  confirm?: boolean;
 };
 
 export type ListPagesResponse = {
@@ -120,6 +121,7 @@ export type GenerateAltTextInput = {
   pageId?: string;
   language?: string;
   withAltText?: boolean;
+  confirm?: boolean;
 };
 
 export type CreateScheduleInput = {
@@ -129,6 +131,7 @@ export type CreateScheduleInput = {
   timezone?: string;
   scheduleHour?: number;
   scheduleMinute?: number;
+  confirm?: boolean;
 };
 
 export type WebsiteEnvironment = "production" | "sandbox";
@@ -165,6 +168,7 @@ export function createPlatformClient(http: HttpClient) {
         rootUrl: input.rootUrl,
         depthLimit: input.depthLimit ?? 5,
         saveOption: input.saveOption ?? "save",
+        confirm: input.confirm,
       });
     },
 
@@ -193,9 +197,10 @@ export function createPlatformClient(http: HttpClient) {
       );
     },
 
-    scanSinglePage(url: string) {
+    scanSinglePage(url: string, confirm?: boolean) {
       return http.post<ScanSinglePageResponse>("/api/v1/scans/single", {
         url,
+        confirm,
       });
     },
 
