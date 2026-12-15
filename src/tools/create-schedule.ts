@@ -1,6 +1,7 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import * as z from "zod/v4";
 import type { PlatformClient } from "../client/crawler.js";
+import { confirmInput } from "../lib/confirm.js";
 import { errorResult, jsonResult } from "../lib/mcp-result.js";
 
 export function registerCreateSchedule(
@@ -11,7 +12,7 @@ export function registerCreateSchedule(
     "create_schedule",
     {
       description:
-        "Create or update a daily recurring crawl schedule for a root URL (organisation from API key).",
+        "Create or update a daily recurring crawl schedule for a root URL (organisation from API key). Each run uses credits (see confirm).",
       inputSchema: z.object({
         rootUrl: z.string().url(),
         depthLimit: z.number().int().min(1).max(10).optional(),
@@ -31,6 +32,7 @@ export function registerCreateSchedule(
           .max(59)
           .optional()
           .describe("Minute (0–59), default 0"),
+        confirm: confirmInput,
       }),
     },
     async (args) => {

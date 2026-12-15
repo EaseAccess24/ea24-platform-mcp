@@ -1,6 +1,7 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import * as z from "zod/v4";
 import type { PlatformClient } from "../client/crawler.js";
+import { confirmInput } from "../lib/confirm.js";
 import { errorResult, jsonResult } from "../lib/mcp-result.js";
 
 export function registerStartCrawl(
@@ -11,7 +12,7 @@ export function registerStartCrawl(
     "start_crawl",
     {
       description:
-        "Start an accessibility crawl for a website URL. Organisation is taken from the API key. Returns taskId and websiteId. Use get_website_status with websiteId to poll progress.",
+        "Start an accessibility crawl for a website URL. Organisation is taken from the API key. Returns taskId and websiteId. Use get_website_status with websiteId to poll progress. Uses credits (see confirm).",
       inputSchema: z.object({
         rootUrl: z.string().url().describe("Root URL to crawl (https://…)"),
         depthLimit: z
@@ -25,14 +26,16 @@ export function registerStartCrawl(
           .enum(["save", "partial_save", "no_save"])
           .optional()
           .describe("How to persist crawl results (default save)"),
+        confirm: confirmInput,
       }),
     },
-    async ({ rootUrl, depthLimit, saveOption }) => {
+    async ({ rootUrl, depthLimit, saveOption, confirm }) => {
       try {
         const data = await platform.startCrawl({
           rootUrl,
           depthLimit,
           saveOption,
+          confirm,
         });
         return jsonResult(data);
       } catch (error) {
